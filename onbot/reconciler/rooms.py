@@ -28,8 +28,9 @@ log = get_logger(__name__)
 def filter_synced_groups(groups: list[dict[str, Any]], config: OnbotConfig) -> list[dict[str, Any]]:
     """Apply the selective group→room rules (G2.5): ignore list, name prefix, parentage.
 
-    The attribute filter (``only_groups_with_attributes``) is applied at the Authentik query level,
-    so it is not repeated here. Group pks are compared as UUIDs (:func:`normalize_group_pk`): Authentik
+    The attribute filter (``only_groups_with_attributes``) is applied by the Authentik client
+    (:meth:`ApiClientAuthentik.list_groups`), which re-checks the server's answer, so it is not
+    repeated here. Group pks are compared as UUIDs (:func:`normalize_group_pk`): Authentik
     answers with the hyphenated form, the configuration may use 32 hex digits or upper case (W6R-01).
     """
     settings = config.sync_matrix_rooms_based_on_authentik_groups

@@ -13,6 +13,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-19
+
+### Fixed
+- **Authentik 2026.11 turned every group into a room.** Authentik 2026.11 removed the `attributes`
+  query filter from `/core/groups/` and `/core/users/`, and a server that does not know a query
+  parameter drops it and answers with every object. onbot trusted the filter, so
+  `only_groups_with_attributes` (e.g. `{is_chatroom: true}`) stopped working and the bot created a
+  room for every Authentik group. The Authentik client now re-checks
+  `only_groups_with_attributes` and `sync_only_users_with_authentik_attributes` against each
+  object's own `attributes` (exact JSON value, `__` descends into nested keys), still sends the filter
+  as a hint, and logs one warning per process when the server ignored it.
+  **Rooms created by 0.1.0 against Authentik 2026.11** are torn down by the next pass: the drop in
+  mapped groups trips the guard, so their teardown waits for `!confirm <id>` in the admin room. The
+  teardown kicks and blocks; it neither deletes the rooms nor removes their `m.space.child` links.
+
 ## [0.1.0] - 2026-11-09
 
 The result of a full code review (November 2026). **Read the upgrade notes in
